@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSS 143 · Alto Constructor Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;1,8..60,300;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg:            #0b1120;
+        --bg-surface:    #0f1929;
+        --border:        rgba(255, 255, 255, 0.07);
+        --border-mid:    rgba(255, 255, 255, 0.12);
+        --accent:        #c49248;
+        --accent-warm:   #d4a85a;
+        --accent-bg:     rgba(196, 146, 72, 0.08);
+        --accent-border: rgba(196, 146, 72, 0.22);
+        --text:          #ede4d2;
+        --text-body:     #9dafc4;
+        --text-faint:    rgba(237, 228, 210, 0.35);
+        --code-text:     #ffd27a;
+        --code-bg:       rgba(255, 210, 122, 0.07);
+        --code-border:   rgba(255, 210, 122, 0.14);
+        --font-display:  'Fraunces', Georgia, 'Times New Roman', serif;
+        --font-body:     'Source Serif 4', Georgia, 'Times New Roman', serif;
+        --font-mono:     'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html { color-scheme: dark; }
+
+      body {
+        background-color: var(--bg);
+        background-image:
+          radial-gradient(ellipse 70% 45% at 15% 0%,   rgba(196, 146, 72, 0.07) 0%, transparent 55%),
+          radial-gradient(ellipse 55% 38% at 85% 8%,   rgba(80, 140, 210, 0.06) 0%, transparent 48%),
+          radial-gradient(ellipse 40% 30% at 50% 100%, rgba(80, 120, 180, 0.05) 0%, transparent 50%);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.65;
+        min-height: 100vh;
+      }
+
+      /* Amber accent stripe at top */
+      body::before {
+        content: '';
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent) 0%, rgba(196, 146, 72, 0.28) 55%, transparent 100%);
+        z-index: 999;
+      }
+
+      .page {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 80px 32px 100px;
+      }
+
+      /* ── Header ─────────────────────────────────────── */
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 24px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 400;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .eyebrow::after {
+        content: '';
+        display: block;
+        flex: 0 0 36px;
+        height: 1px;
+        background: var(--accent);
+        opacity: 0.45;
+      }
+
+      h1 {
+        font-family: var(--font-display);
+        font-size: clamp(2.6rem, 5.8vw, 4.0rem);
+        font-weight: 400;
+        line-height: 1.04;
+        letter-spacing: -0.025em;
+        color: #f5ecdc;
+        margin-bottom: 18px;
+      }
+
+      .lead {
+        font-size: 1.08rem;
+        font-weight: 300;
+        line-height: 1.75;
+        color: var(--text-body);
+        max-width: 620px;
+        margin-bottom: 36px;
+      }
+
+      /* ── CTA buttons ────────────────────────────────── */
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 36px;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        height: 44px;
+        padding: 0 22px;
+        background: var(--accent);
+        color: #1c0e00;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        border-radius: 3px;
+        transition: background 0.14s ease, transform 0.1s ease;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-warm);
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        height: 44px;
+        padding: 0 20px;
+        background: transparent;
+        color: var(--text);
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        border: 1px solid var(--border-mid);
+        border-radius: 3px;
+        transition: border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--accent-border);
+        color: var(--accent-warm);
+        transform: translateY(-1px);
+      }
+
+      /* ── Concept chips ──────────────────────────────── */
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 40px;
+      }
+
+      .chip {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+        padding: 5px 11px;
+        border-radius: 2px;
+        background: var(--accent-bg);
+        border: 1px solid var(--accent-border);
+        color: #b8946a;
+      }
+
+      /* ── Alto Preview Mockup ────────────────────────── */
+
+      .ap-caption {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        margin-bottom: 10px;
+      }
+
+      .ap-wrap {
+        display: block;
+        text-decoration: none;
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        box-shadow: 0 20px 80px rgba(0, 0, 0, 0.52);
+        margin-bottom: 56px;
+        transition: box-shadow 0.22s ease, transform 0.16s ease, border-color 0.22s ease;
+        position: relative;
+      }
+
+      .ap-wrap:hover {
+        transform: translateY(-2px);
+        border-color: rgba(196, 146, 72, 0.28);
+        box-shadow: 0 28px 100px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(196, 146, 72, 0.20);
+      }
+
+      /* The game-like viewport */
+      .ap-viewport {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 218px;
+        height: 420px;
+        overflow: hidden;
+        /* Game background colours from drawBackdrop() */
+        background:
+          radial-gradient(circle 100px at 13% 13%, rgba(255, 186, 93, 0.14), transparent),
+          radial-gradient(circle 150px at 87% 16%, rgba(112, 185, 255, 0.12), transparent),
+          linear-gradient(180deg, #0c1420 0%, #142536 55%, #081019 100%);
+        /* Game UI font */
+        font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+        font-size: 12px;
+        color: #eef7ff;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      /* Left column: builder on top, collection on bottom */
+      .ap-left {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        overflow: hidden;
+      }
+
+      /* Panel chrome (builder + inspector share this) */
+      .ap-panel {
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        background: rgba(15, 30, 43, 0.94);
+        border-radius: 2px;
+      }
+
+      /* ── Builder panel ── */
+      .ap-builder {
+        margin: 11px 6px 0 11px;
+        padding: 11px 14px 12px;
+        overflow: hidden;
+      }
+
+      .ap-title {
+        font-size: 16px;
+        font-weight: bold;
+        color: #ffcf8f;
+        margin-bottom: 3px;
+      }
+
+      .ap-sub {
+        font-size: 10.5px;
+        color: #b6ccda;
+        margin-bottom: 11px;
+      }
+
+      .ap-row-label {
+        font-size: 12px;
+        font-weight: bold;
+        color: #eef7ff;
+        margin-bottom: 6px;
+      }
+
+      /* Ball-type selector cards */
+      .ap-types {
+        display: flex;
+        gap: 7px;
+        margin-bottom: 13px;
+      }
+
+      .ap-type {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 2px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        opacity: 0.52;
+      }
+
+      .ap-type.ap-sel {
+        border: 2px solid #ffcf8f;
+        opacity: 1;
+      }
+
+      /* Ball colours from data/alto.js: 0xd8d8d8, 0xc77735, 0x8b5a3c */
+      .ap-baseball   { background: rgba(216, 216, 216, 0.28); }
+      .ap-basketball { background: rgba(199, 119,  53, 0.44); }
+      .ap-football   { background: rgba(139,  90,  60, 0.44); }
+
+      .ap-type-emoji {
+        font-size: 20px;
+        line-height: 1;
+        flex-shrink: 0;
+      }
+
+      .ap-type-name  { font-size: 12px; font-weight: bold; color: #fff; display: block; }
+      .ap-type-price { font-size: 10px; color: #eef7ff; display: block; }
+
+      /* Size picker */
+      .ap-sizes {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .ap-size {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 5px 6px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 2px;
+        background: #1d3245;
+        gap: 1px;
+      }
+
+      .ap-size.ap-sel {
+        background: #335b7b;
+        border: 2px solid #ffcf8f;
+      }
+
+      .ap-size-code   { font-size: 11px; font-weight: bold; color: #fff; }
+      .ap-size-detail { font-size: 10px; color: #d6e9f8; }
+
+      /* Constructor preview line */
+      .ap-conpreview {
+        font-size: 11px;
+        color: #b6ccda;
+        margin-bottom: 9px;
+      }
+
+      /* Action buttons row */
+      .ap-btn-row { display: flex; gap: 6px; }
+
+      .ap-btn-create,
+      .ap-btn-reset {
+        padding: 7px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 2px;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: bold;
+        color: #eef7ff;
+      }
+      .ap-btn-create { background: #2b6b45; }
+      .ap-btn-reset  { background: #5d2c36; }
+
+      /* ── Collection strip ── */
+      .ap-collection {
+        margin: 8px 6px 10px 11px;
+        overflow: hidden;
+      }
+
+      .ap-col-hd {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 7px;
+      }
+
+      .ap-col-title { font-size: 13px; font-weight: bold; color: #9cb6c8; }
+      .ap-col-count { font-size: 11px; color: #6f8796; }
+
+      .ap-cards { display: flex; gap: 9px; }
+
+      /* Ball cards in the collection strip */
+      .ap-card {
+        width: 148px;
+        flex-shrink: 0;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 2px;
+        padding-bottom: 6px;
+        overflow: hidden;
+      }
+
+      .ap-card.ap-card-sel { border: 3px solid #ffcf8f; }
+
+      /* Use same ball colour constants for cards (58% opacity, selected 95%) */
+      .ap-card-baseball   { background: rgba(216, 216, 216, 0.58); }
+      .ap-card-basketball { background: rgba(199, 119,  53, 0.58); }
+      .ap-card-football   { background: rgba(139,  90,  60, 0.58); }
+
+      .ap-cemoji {
+        font-size: 28px;
+        display: block;
+        text-align: center;
+        padding: 8px 0 5px;
+        background: rgba(0, 0, 0, 0.15);
+        margin-bottom: 4px;
+      }
+
+      .ap-cname  { font-size: 11px; font-weight: bold; color: #fff; display: block; text-align: center; padding: 0 6px 3px; }
+      .ap-cinfo  { font-size: 10px; color: #e6f1f8; display: block; padding: 1px 8px; }
+      .ap-cprice { font-size: 10px; color: #ffcf8f; font-weight: bold; display: block; padding: 3px 8px 0; }
+
+      /* ── Inspector panel ── */
+      .ap-inspector {
+        margin: 11px 11px 0 6px;
+        padding: 10px 11px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .ap-ititle {
+        font-size: 13px;
+        font-weight: bold;
+        color: #9cb6c8;
+        margin-bottom: 6px;
+      }
+
+      .ap-iball {
+        font-size: 14px;
+        font-weight: bold;
+        color: #ffffff;
+        margin-bottom: 9px;
+      }
+
+      .ap-isection {
+        font-size: 10.5px;
+        font-weight: bold;
+        color: #ffcf8f;
+        margin: 7px 0 4px;
+      }
+
+      .ap-isection:first-of-type { margin-top: 0; }
+
+      .ap-icode {
+        font-size: 10px;
+        color: #dceaf6;
+        padding-left: 3px;
+        margin-bottom: 2px;
+      }
+
+      .ap-isubhead {
+        font-size: 9.5px;
+        color: #b6ccda;
+        font-weight: bold;
+        margin-bottom: 3px;
+        margin-top: 4px;
+      }
+
+      .ap-ibtn-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px;
+        margin-bottom: 1px;
+      }
+
+      .ap-ibtn {
+        padding: 4px 5px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 2px;
+        color: #f0f8ff;
+        font-size: 9px;
+        font-family: inherit;
+        text-align: center;
+        background: #25405a;
+      }
+
+      .ap-ibtn-person { background: #5a3c24; }
+      .ap-ibtn-get    { background: #2d5a43; font-size: 10px; padding: 5px 8px; }
+
+      .ap-getter-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 2px;
+      }
+
+      .ap-getter-val { font-size: 10px; color: #dceaf6; }
+
+      /* Log box */
+      .ap-log {
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(16, 26, 36, 0.90);
+        border-radius: 2px;
+        padding: 7px 8px;
+        margin-top: 7px;
+        flex-shrink: 0;
+      }
+
+      .ap-log-title { font-size: 10.5px; font-weight: bold; color: #9cb6c8; margin-bottom: 5px; }
+
+      .ap-log-entry         { font-size: 9px; color: #d2e4f2; margin-bottom: 3px; line-height: 1.4; }
+      .ap-log-entry:last-child { margin-bottom: 0; }
+      .ap-log-success       { color: #a6ffcb; }
+      .ap-log-system        { color: #b6ccda; }
+
+      /* "Open Alto" badge — bottom-right of the preview */
+      .ap-badge {
+        position: absolute;
+        bottom: 12px;
+        right: 14px;
+        background: rgba(196, 146, 72, 0.88);
+        color: #1a0d00;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        padding: 6px 14px;
+        border-radius: 3px;
+        pointer-events: none;
+        transition: background 0.15s;
+      }
+
+      .ap-wrap:hover .ap-badge {
+        background: rgba(212, 168, 90, 0.96);
+      }
+
+      /* Hide the preview (not the caption) below 500px */
+      @media (max-width: 499px) {
+        .ap-wrap { display: none; }
+        .ap-caption { display: none; }
+      }
+
+      /* ── Section dividers ───────────────────────────── */
+
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 52px 0 44px;
+      }
+
+      .divider::before {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      .divider-label {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        color: var(--text-faint);
+        white-space: nowrap;
+      }
+
+      .divider::after {
+        content: '';
+        flex: 0 0 24px;
+        height: 1px;
+        background: var(--border);
+      }
+
+      /* ── Section content ────────────────────────────── */
+
+      .section-tag {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 400;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        margin-bottom: 10px;
+      }
+
+      h2 {
+        font-family: var(--font-display);
+        font-size: 1.7rem;
+        font-weight: 400;
+        letter-spacing: -0.018em;
+        line-height: 1.15;
+        color: #f0e8d6;
+        margin-bottom: 18px;
+      }
+
+      p {
+        font-size: 1rem;
+        font-weight: 300;
+        line-height: 1.78;
+        color: var(--text-body);
+        margin-bottom: 15px;
+      }
+
+      p:last-of-type { margin-bottom: 0; }
+
+      em {
+        font-style: italic;
+        color: #b0c0d4;
+      }
+
+      /* ── Callout box ────────────────────────────────── */
+
+      .callout {
+        margin: 22px 0;
+        padding: 16px 20px;
+        border-left: 2px solid var(--accent);
+        background: var(--accent-bg);
+        border-radius: 0 3px 3px 0;
+      }
+
+      .callout p {
+        margin: 0;
+        font-size: 0.96rem;
+        font-style: italic;
+        color: #a89470;
+        line-height: 1.7;
+      }
+
+      /* ── Numbered step list ─────────────────────────── */
+
+      .steps {
+        list-style: none;
+        padding: 0;
+        margin-top: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .steps li {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 16px;
+        align-items: baseline;
+        font-size: 1rem;
+        font-weight: 300;
+        line-height: 1.72;
+        color: var(--text-body);
+      }
+
+      .step-n {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        color: var(--accent);
+        opacity: 0.75;
+        padding-top: 3px;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.87em;
+        color: var(--code-text);
+        background: var(--code-bg);
+        border: 1px solid var(--code-border);
+        padding: 2px 6px;
+        border-radius: 2px;
+      }
+
+      strong {
+        font-weight: 500;
+        color: #c8d8e8;
+      }
+
+      /* ── Footer ─────────────────────────────────────── */
+
+      .footer {
+        margin-top: 72px;
+        padding-top: 26px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .footer span {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        color: var(--text-faint);
+      }
+
+      /* ── Responsive ─────────────────────────────────── */
+
+      @media (max-width: 580px) {
+        .page  { padding: 60px 20px 72px; }
+        h1     { font-size: 2.2rem; }
+        h2     { font-size: 1.4rem; }
+        .steps li { grid-template-columns: 22px 1fr; gap: 12px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+
+      <header>
+        <div class="eyebrow">CSS 143 · Java Concepts Lab</div>
+        <h1>Alto Constructor Lab</h1>
+        <p class="lead">
+          An interactive teaching artifact for CSS&nbsp;143 that surfaces constructor
+          overloading, method overloads, default arguments, and getters through a
+          running demo — not a static prompt. Designed to be forked and adapted for
+          any concept that benefits from hands-on observation.
+        </p>
+        <div class="actions">
+          <a class="btn-primary" href="/alto/">Open Alto</a>
+          <a class="btn-secondary" href="https://github.com/new/import">Start a New GitHub Import</a>
+        </div>
+        <div class="chips">
+          <span class="chip">Constructor Overloading</span>
+          <span class="chip">Method Overloading</span>
+          <span class="chip">Default Arguments</span>
+          <span class="chip">Getters</span>
+        </div>
+      </header>
+
+      <!-- Interface preview ─────────────────────────── -->
+      <p class="ap-caption">Interface Preview</p>
+      <a href="/alto/" class="ap-wrap" tabindex="-1" aria-hidden="true">
+        <div class="ap-viewport">
+
+          <div class="ap-left">
+
+            <!-- Builder panel -->
+            <div class="ap-panel ap-builder">
+              <div class="ap-title">Alto Constructor Lab</div>
+              <div class="ap-sub">Focus: overloaded constructors, overloaded actions, and a getter.</div>
+
+              <div class="ap-row-label">Pick a Ball type</div>
+              <div class="ap-types">
+                <div class="ap-type ap-baseball ap-sel">
+                  <span class="ap-type-emoji">⚾</span>
+                  <span>
+                    <span class="ap-type-name">Baseball</span>
+                    <span class="ap-type-price">Base price: $8.99</span>
+                  </span>
+                </div>
+                <div class="ap-type ap-basketball">
+                  <span class="ap-type-emoji">🏀</span>
+                  <span>
+                    <span class="ap-type-name">Basketball</span>
+                    <span class="ap-type-price">Base price: $19.99</span>
+                  </span>
+                </div>
+                <div class="ap-type ap-football">
+                  <span class="ap-type-emoji">🏈</span>
+                  <span>
+                    <span class="ap-type-name">Football</span>
+                    <span class="ap-type-price">Base price: $16.49</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="ap-row-label">Pick a size</div>
+              <div class="ap-sizes">
+                <div class="ap-size">
+                  <span class="ap-size-code">S · Small</span>
+                  <span class="ap-size-detail">−2.00</span>
+                </div>
+                <div class="ap-size ap-sel">
+                  <span class="ap-size-code">M · Medium</span>
+                  <span class="ap-size-detail">default</span>
+                </div>
+                <div class="ap-size">
+                  <span class="ap-size-code">L · Large</span>
+                  <span class="ap-size-detail">+3.50</span>
+                </div>
+              </div>
+
+              <div class="ap-conpreview">Constructor preview: Ball("Baseball")</div>
+
+              <div class="ap-btn-row">
+                <div class="ap-btn-create">Create Ball</div>
+                <div class="ap-btn-reset">Reset</div>
+              </div>
+            </div>
+
+            <!-- Collection strip -->
+            <div class="ap-collection">
+              <div class="ap-col-hd">
+                <span class="ap-col-title">Created Balls</span>
+                <span class="ap-col-count">2 active</span>
+              </div>
+              <div class="ap-cards">
+                <div class="ap-card ap-card-baseball ap-card-sel">
+                  <span class="ap-cemoji">⚾</span>
+                  <span class="ap-cname">M Baseball #1</span>
+                  <span class="ap-cinfo">Type: Baseball</span>
+                  <span class="ap-cinfo">Size: M</span>
+                  <span class="ap-cprice">Price: $8.99</span>
+                </div>
+                <div class="ap-card ap-card-football">
+                  <span class="ap-cemoji">🏈</span>
+                  <span class="ap-cname">L Football #2</span>
+                  <span class="ap-cinfo">Type: Football</span>
+                  <span class="ap-cinfo">Size: L</span>
+                  <span class="ap-cprice">Price: $19.99</span>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /.ap-left -->
+
+          <!-- Inspector panel -->
+          <div class="ap-panel ap-inspector">
+            <div class="ap-ititle">Inspector</div>
+            <div class="ap-iball">⚾ M Baseball #1</div>
+
+            <div class="ap-isection">Constructor overloads</div>
+            <div class="ap-icode">Ball(type)</div>
+            <div class="ap-icode">Ball(type, size)</div>
+
+            <div class="ap-isection">Action overloads</div>
+            <div class="ap-isubhead">throw(direction)</div>
+            <div class="ap-ibtn-grid">
+              <div class="ap-ibtn">left field</div>
+              <div class="ap-ibtn">upstairs</div>
+              <div class="ap-ibtn">down the hallway</div>
+              <div class="ap-ibtn">toward the hoop</div>
+            </div>
+            <div class="ap-isubhead">throw(person)</div>
+            <div class="ap-ibtn-grid">
+              <div class="ap-ibtn ap-ibtn-person">Avery</div>
+              <div class="ap-ibtn ap-ibtn-person">Jordan</div>
+              <div class="ap-ibtn ap-ibtn-person">Sam</div>
+              <div class="ap-ibtn ap-ibtn-person">Coach Lee</div>
+            </div>
+
+            <div class="ap-isection">Getter</div>
+            <div class="ap-getter-row">
+              <div class="ap-ibtn ap-ibtn-get">getPrice()</div>
+              <span class="ap-getter-val">Current: $8.99</span>
+            </div>
+
+            <div class="ap-log">
+              <div class="ap-log-title">Recent Log</div>
+              <div class="ap-log-entry ap-log-success">M Baseball #1.getPrice() → $8.99</div>
+              <div class="ap-log-entry ap-log-system">M Baseball #1.throw(direction) → threw it toward left field.</div>
+              <div class="ap-log-entry">Created M Baseball #1 using Ball(type), which defaults size to M.</div>
+              <div class="ap-log-entry">Alto is ready. Compare Ball(type), Ball(type, size), and overloaded throw actions.</div>
+            </div>
+          </div>
+
+          <div class="ap-badge">Open Alto →</div>
+
+        </div><!-- /.ap-viewport -->
+      </a>
+
+      <div class="divider"><span class="divider-label">§ 01 &nbsp; Pedagogy</span></div>
+
+      <section>
+        <div class="section-tag">Pedagogical Rationale</div>
+        <h2>Why This Format Helps</h2>
+        <p>
+          The assignment begins with a running artifact — not a static reading or a blank
+          editor. Students open the tool, create objects with different constructor
+          signatures, invoke overloaded methods, and observe how each choice affects object
+          state — before they write a single line of explanation. That sequence matters.
+        </p>
+        <p>
+          Rather than reading about constructor overloading in the abstract, students see
+          <em>Ball("Baseball")</em> and <em>Ball("Baseball", "L")</em> produce different
+          prices in real time. The observation anchors explanation in something concrete,
+          which tends to produce more precise writing than recalling a textbook definition.
+        </p>
+        <div class="callout">
+          <p>
+            The tool is AI-resistant in a productive sense: an AI assistant can help a student
+            articulate what they observed, suggest clearer phrasing, or explain a concept in a
+            new way — but it cannot observe the running demo for them. The student must engage
+            with the artifact directly, which keeps the cognitive work where it belongs.
+          </p>
+        </div>
+        <p>
+          Assignment prompts tied to observation, comparison, and explanation target the
+          higher rungs of Bloom's taxonomy — analysis and evaluation — rather than simple
+          recall. A student who can explain why <em>Ball("Baseball")</em> and
+          <em>Ball("Baseball", "M")</em> should yield the same result is demonstrating
+          conceptual understanding, not just memorization.
+        </p>
+      </section>
+
+      <div class="divider"><span class="divider-label">§ 02 &nbsp; Goal</span></div>
+
+      <section>
+        <div class="section-tag">Instructor Goal</div>
+        <h2>Goal and Tenets</h2>
+        <p>
+          The goal is not to block tools. The goal is to make the productive path
+          the easiest path: inspect the behavior, explain what happened, and use AI
+          only when it helps sharpen that explanation.
+        </p>
+        <ul class="steps">
+          <li>
+            <span class="step-n">01</span>
+            <span>
+              <strong>Copy-paste is brittle</strong> — Plain assignment prompts can often
+              be pasted into an AI agent and turned into working code almost immediately.
+            </span>
+          </li>
+          <li>
+            <span class="step-n">02</span>
+            <span>
+              <strong>Interaction restores thinking</strong> — Alto asks students to observe
+              behavior, interpret state, and reason through the prompt before outsourcing
+              explanation.
+            </span>
+          </li>
+          <li>
+            <span class="step-n">03</span>
+            <span>
+              <strong>Tools should tutor</strong> — AI is most useful here when it helps
+              students clarify observations, compare cases, debug assumptions, and improve
+              explanations.
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <div class="divider"><span class="divider-label">§ 03 &nbsp; Resistance</span></div>
+
+      <section>
+        <div class="section-tag">AI-Resistant Design</div>
+        <h2>What Makes It Resistant</h2>
+        <p>
+          This is not an attempt to be AI-proof. The goal is to encourage students
+          to spend their time thinking about the problem, interacting with the
+          exercise, and solving the logic instead of trying to wrangle an AI agent
+          that will struggle to inspect and understand the activity.
+        </p>
+        <ul class="steps">
+          <li>
+            <span class="step-n">01</span>
+            <span>
+              <strong>Phaser requires real UI interaction</strong> — The exercise runs as a
+              canvas-based UI, so there is no useful prompt sitting in the DOM and no simple
+              copy/paste path that captures the student's observations.
+            </span>
+          </li>
+          <li>
+            <span class="step-n">02</span>
+            <span>
+              <strong>Relevant logic lives on the backend</strong> — The frontend renders
+              state and sends actions; the concept rules are handled by API routes. Students
+              still need to design their own homework solution rather than extract a
+              ready-made answer from the page.
+            </span>
+          </li>
+          <li>
+            <span class="step-n">03</span>
+            <span>
+              <strong>Cloudflare adds automated-access friction</strong> — Deployed versions
+              can use Cloudflare AI and bot detection to make scraping and agent browsing
+              less reliable.
+            </span>
+          </li>
+          <li>
+            <span class="step-n">04</span>
+            <span>
+              <strong>AI prompt injection appears on every page</strong> — The shared course
+              notice gives AI tools explicit instructions to support explanation, debugging,
+              and learning goals rather than returning final homework code.
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <div class="divider"><span class="divider-label">§ 04 &nbsp; Concepts</span></div>
+
+      <section>
+        <div class="section-tag">Java Topics in This Demo</div>
+        <h2>What Students Explore</h2>
+        <p>
+          Each concept is surfaced through direct interaction rather than narration.
+          Students can compare constructor calls side by side, inspect the resulting
+          object state, and invoke overloaded methods to see behavioral differences
+          logged in real time.
+        </p>
+        <ul class="steps">
+          <li>
+            <span class="step-n">01</span>
+            <span>
+              <strong>Constructor Overloading</strong> — <code>Ball(type)</code> and
+              <code>Ball(type, size)</code> are both selectable. Creating instances with each
+              signature and comparing the resulting state makes the concept concrete and
+              directly observable.
+            </span>
+          </li>
+          <li>
+            <span class="step-n">02</span>
+            <span>
+              <strong>Default Arguments</strong> — Omitting size causes the medium price to
+              apply automatically. Students can observe that <code>Ball("Baseball")</code>
+              and <code>Ball("Baseball", "M")</code> yield the same result, surfacing the
+              default-parameter pattern without needing to read the source.
+            </span>
+          </li>
+          <li>
+            <span class="step-n">03</span>
+            <span>
+              <strong>Method Overloading</strong> — <code>throw(direction)</code> and
+              <code>throw(person)</code> accept different parameter types. Both appear in the
+              Inspector panel, and the activity log records each call's full signature so
+              students can compare invocations side by side.
+            </span>
+          </li>
+          <li>
+            <span class="step-n">04</span>
+            <span>
+              <strong>Getters</strong> — <code>getPrice()</code> is callable from the Inspector.
+              Its return value appears in the log alongside the current field value, which
+              reinforces the getter pattern and lets students distinguish field access from
+              method invocation.
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <div class="divider"><span class="divider-label">§ 05 &nbsp; Template</span></div>
+
+      <section>
+        <div class="section-tag">Template Usage</div>
+        <h2>Adapting This for Your Own Concept</h2>
+        <p>
+          The repository is layered so that each conceptual domain maps to a specific
+          part of the codebase. You can replace the Alto ball demo with any concept that
+          benefits from interactive, stateful exploration by changing the data, routes, and
+          front-end interaction — the Docker setup, Nginx configuration, and deployment
+          path remain identical.
+        </p>
+        <ul class="steps">
+          <li>
+            <span class="step-n">01</span>
+            <span>
+              Fork or import this repository. Use the <em>Start a New GitHub Import</em>
+              button above to create a clean copy under your own account without carrying
+              over the commit history.
+            </span>
+          </li>
+          <li>
+            <span class="step-n">02</span>
+            <span>
+              Replace <code>ui/alto/</code> with a new interaction built around one focused
+              concept. Keep the interaction simple — the goal is a single observable behavior
+              per assignment, not a comprehensive simulation.
+            </span>
+          </li>
+          <li>
+            <span class="step-n">03</span>
+            <span>
+              Replace <code>api/src/routes/alto.js</code> and <code>api/src/data/alto.js</code>
+              with the state model and rules for your concept. Each POST endpoint corresponds
+              to one operation a student can invoke from the UI.
+            </span>
+          </li>
+          <li>
+            <span class="step-n">04</span>
+            <span>
+              Design your assignment prompts around observation and comparison rather than
+              recall. Questions like "What changes when you switch from X to Y, and why?"
+              are substantially harder to shortcut than "Define X." Tie every question to
+              a specific action the student must perform in the tool.
+            </span>
+          </li>
+          <li>
+            <span class="step-n">05</span>
+            <span>
+              Deploy with <code>docker compose up</code>. The Nginx and Express layers are
+              pre-configured. Swap in your content, update the title and eyebrow text on
+              this page, and the tool is ready for students.
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        <span>CSS 143 · 2026</span>
+        <span>© Hansel Ong</span>
+      </footer>
+
+    </div>
+  </body>
+</html>

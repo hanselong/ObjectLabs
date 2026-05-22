@@ -1,0 +1,20 @@
+services:
+  alto-ui:
+    build:
+      context: .
+      dockerfile: ui/Dockerfile
+    container_name: css143-alto-ui
+    depends_on:
+      - alto-api
+    ports:
+      - "14320:80"
+    restart: unless-stopped
+
+  alto-api:
+    build:
+      context: ./api
+    container_name: css143-alto-api
+    environment:
+      PORT: 3000
+      CORS_ORIGIN: "http://127.0.0.1:14320,http://localhost:14320"
+    restart: unless-stopped
