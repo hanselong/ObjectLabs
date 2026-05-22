@@ -4,6 +4,8 @@ This repository is a clean, shareable version of one CSS 143 interactive example
 
 The original teaching set has more examples, but this public repository is intentionally small so it can be forked, cloned, and adapted without carrying unrelated course material.
 
+![Alto Constructor Lab preview](docs/alto-preview.svg)
+
 ## What Is Included
 
 - `ui/alto`: the browser-based Phaser interaction.
